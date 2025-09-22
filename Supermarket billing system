@@ -1,0 +1,138 @@
+Product.java
+public class Product {﻿
+    private int id;﻿
+    private String name;﻿
+    private double price;﻿
+    private int quantity;﻿
+
+    public Product(int id, String name, double price, int quantity) {﻿
+        this.id = id;﻿
+        this.name = name;﻿
+        this.price = price;﻿
+        this.quantity = quantity;﻿
+    }﻿
+
+    public int getId() { return id; }﻿
+    public String getName() { return name; }﻿
+    public double getPrice() { return price; }﻿
+    public int getQuantity() { return quantity; }﻿
+
+    public void reduceQuantity(int qty) {﻿
+        this.quantity -= qty;﻿
+    }﻿
+
+    public double getTotalPrice(int qty) {﻿
+        return this.price * qty;﻿
+    }﻿
+
+    @Override﻿
+    public String toString() {﻿
+        return "ID: " + id + ", Name: " + name + ", Price: \u20B9" + String.format("%.2f", price) + ", Quantity: " + quantity;﻿
+    }﻿
+}
+﻿
+Inventory.java
+import java.util.HashMap;﻿
+
+public class Inventory {﻿
+    private HashMap<Integer, Product> products;﻿
+
+    public Inventory() {﻿
+        products = new HashMap<>();﻿
+    }﻿
+
+    public void addProduct(Product p) {﻿
+        products.put(p.getId(), p);﻿
+    }﻿
+
+    public void showProducts() {﻿
+        System.out.println("\nAvailable Products:");﻿
+        for (Product p : products.values()) {﻿
+            System.out.println(p);﻿
+        }﻿
+    }﻿
+
+    public Product getProduct(int id) {﻿
+        return products.get(id);﻿
+    }﻿
+}
+﻿
+Bill.java
+import java.util.ArrayList;﻿
+
+public class Bill {﻿
+    private ArrayList<Product> productList;﻿
+    private ArrayList<Integer> quantities;﻿
+
+    public Bill() {﻿
+        productList = new ArrayList<>();﻿
+        quantities = new ArrayList<>();﻿
+    }﻿
+
+    public void addItem(Product product, int quantity) {﻿
+        productList.add(product);﻿
+        quantities.add(quantity);﻿
+    }﻿
+
+    public void generateBill() {﻿
+        double total = 0;﻿
+        System.out.println("\n------ BILL ------");﻿
+        for (int i = 0; i < productList.size(); i++) {﻿
+            Product p = productList.get(i);﻿
+            int qty = quantities.get(i);﻿
+            double lineTotal = p.getTotalPrice(qty);﻿
+            total += lineTotal;﻿
+            System.out.printf("%s x %d = \u20B9%.2f\n", p.getName(), qty, lineTotal);﻿
+        }﻿
+        double tax = total * 0.05; // 5% tax﻿
+        double grandTotal = total + tax;﻿
+        System.out.printf("Subtotal: \u20B9%.2f\n", total);﻿
+        System.out.printf("Tax (5%%): \u20B9%.2f\n", tax);﻿
+        System.out.printf("Grand Total: \u20B9%.2f\n", grandTotal);﻿
+        System.out.println("-----------------");﻿
+    }﻿
+}
+﻿
+SupermarketBillingSystem.java (the main class)
+import java.util.Scanner;﻿
+
+public class SupermarketBillingSystem {﻿
+    public static void main(String[] args) {﻿
+        Scanner scanner = new Scanner(System.in);﻿
+        Inventory inventory = new Inventory();﻿
+
+        // Add products to inventory (prices in ₹)﻿
+        inventory.addProduct(new Product(1, "Apple", 20.00, 50));﻿
+        inventory.addProduct(new Product(2, "Milk", 45.00, 30));﻿
+        inventory.addProduct(new Product(3, "Bread", 30.00, 20));﻿
+        inventory.addProduct(new Product(4, "Eggs", 6.00, 100));﻿
+
+        Bill bill = new Bill();﻿
+
+        while (true) {﻿
+            inventory.showProducts();﻿
+            System.out.print("\nEnter Product ID to add to bill (or 0 to finish): ");﻿
+            int id = scanner.nextInt();﻿
+            if (id == 0) {﻿
+                break;﻿
+            }﻿
+            Product product = inventory.getProduct(id);﻿
+            if (product == null) {﻿
+                System.out.println("Invalid Product ID! Try again.");﻿
+                continue;﻿
+            }﻿
+            System.out.print("Enter quantity: ");﻿
+            int quantity = scanner.nextInt();﻿
+            if (quantity > product.getQuantity()) {﻿
+                System.out.println("Only " + product.getQuantity() + " available! Try again.");﻿
+                continue;﻿
+            }﻿
+            product.reduceQuantity(quantity);﻿
+            bill.addItem(product, quantity);﻿
+            System.out.println(quantity + " " + product.getName() + "(s) added to bill.");﻿
+        }﻿
+
+        bill.generateBill();﻿
+        scanner.close();﻿
+    }﻿
+}
